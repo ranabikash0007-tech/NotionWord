@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Daily Record with Images</title>
+
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background-color: #f3f4f6;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #4f46e5;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 30px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      color: #4f46e5;
+      margin-top: 0;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input, textarea {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+
+    input[type="file"] {
+      border: none;
+    }
+
+    button {
+      background-color: #4f46e5;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background-color: #3730a3;
+    }
+
+    .record {
+      background: #eef2ff;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .record img {
+      width: 100%;
+      max-width: 250px;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+
+    .record h3 {
+      margin: 0;
+      color: #333;
+    }
+
+    .record p {
+      margin: 6px 0;
+      color: #555;
+    }
+
+    .record small {
+      color: #777;
+      font-size: 0.85rem;
+    }
+
+    .delete-btn {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      float: right;
+      font-size: 0.85rem;
+    }
+
+    .delete-btn:hover {
+      background: #b91c1c;
+    }
+
+    footer {
+      background-color: #4f46e5;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 30px;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        margin: 20px;
+        padding: 15px;
+      }
+      .record img {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📘 NotionWord</h1>
+    <p> “Capture your learning journey — day by day.” </p>
+  </header>
+
+  <main>
+    <h2>Add a New Record</h2>
+    <form id="recordForm">
+      <input type="text" id="title" placeholder="Title (e.g., access your Dream)" required />
+      <textarea id="details" rows="4" placeholder="Write your notes or activities..." required></textarea>
+      <input type="file" id="imageInput" accept="image/*" />
+      <button type="submit">Save Record</button>
+    </form>
+
+    <h2>Your Records</h2>
+    <div id="recordList"></div>
+  </main>
+
+  <footer>
+    © 2025 My Daily Record | Made by [BIKASH-RANA]
+  </footer>
+
+  <script>
+    const form = document.getElementById("recordForm");
+    const recordList = document.getElementById("recordList");
+    const imageInput = document.getElementById("imageInput");
+
+    // Load records from localStorage
+    let records = JSON.parse(localStorage.getItem("records")) || [];
+
+    function displayRecords() {
+      recordList.innerHTML = "";
+      if (records.length === 0) {
+        recordList.innerHTML = "<p>No records yet. Start adding your daily notes!</p>";
+        return;
+      }
+
+      records.forEach((record, index) => {
+        const div = document.createElement("div");
+        div.className = "record";
+        div.innerHTML = `
+          <button class="delete-btn" onclick="deleteRecord(${index})">Delete</button>
+          <h3>${record.title}</h3>
+          <p>${record.details}</p>
+          ${record.image ? `<img src="${record.image}" alt="Record Image">` : ""}
+          <small>📅 ${record.date}</small>
+        `;
+        recordList.appendChild(div);
+      });
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("title").value.trim();
+      const details = document.getElementById("details").value.trim();
+      const file = imageInput.files[0];
+
+      if (!title || !details) return alert("Please fill in title and details.");
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (event) {
+          saveRecord(title, details, event.target.result);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        saveRecord(title, details, null);
+      }
+    });
+
+    function saveRecord(title, details, imageData) {
+      const newRecord = {
+        title,
+        details,
+        image: imageData,
+        date: new Date().toLocaleString(),
+      };
+      records.unshift(newRecord);
+      localStorage.setItem("records", JSON.stringify(records));
+      form.reset();
+      displayRecords();
+    }
+
+    function deleteRecord(index) {
+      if (confirm("Delete this record?")) {
+        records.splice(index, 1);
+        localStorage.setItem("records", JSON.stringify(records));
+        displayRecords();
+      }
+    }
+
+    // Display records on page load
+    displayRecords();
+  </script>
+</body>
+</html>
